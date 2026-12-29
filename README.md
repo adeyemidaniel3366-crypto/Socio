@@ -54,9 +54,10 @@ The prototype is a complete, navigable product shell:
 | **Profile** | Identity, hosted sessions, safety shortcuts, account and privacy entry points |
 | **Settings** | Theme, privacy, notifications, accessibility (captions, reduced motion, larger text, contrast), blocked accounts, report history, community standards |
 
-Everything is driven by the in-memory repository described in
-[Technical direction](#technical-direction), so the prototype is fully
-interactive without a network connection.
+The prototype uses an in-memory repository for sessions, rooms, inbox items,
+contacts and safety records. App settings are now persisted locally between
+launches using `shared_preferences`; the rest of the data is still in-memory
+until the account-backed database layer is introduced.
 
 ## Vision
 
@@ -169,7 +170,9 @@ Each format ships with a round sequence, a short explanation of the rules, and
 - Recording is never enabled silently; the call screen states that nothing is
   recorded.
 - Retention, deletion and visibility rules must be defined before
-  user-generated content is stored. The in-memory layer stores nothing on disk.
+  user-generated content is stored. The prototype currently stores app settings on-device; session, room, inbox,
+contact, block and report data remain in-memory. Production user content must
+move to an authenticated backend with documented retention and deletion rules.
 - Client-side checks are conveniences only. `SocioRepository` is the single
   authority boundary and is shaped so a server can enforce the same rules.
 
