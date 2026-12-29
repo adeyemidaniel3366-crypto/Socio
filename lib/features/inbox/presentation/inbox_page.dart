@@ -107,13 +107,7 @@ class _InboxPageState extends State<InboxPage> {
             trailing: unread == 0
                 ? null
                 : TextButton(
-                    onPressed: () async {
-                      for (final InboxItem item in items) {
-                        if (!item.isRead) {
-                          await app.markInboxRead(item.id);
-                        }
-                      }
-                    },
+                    onPressed: app.markAllInboxRead,
                     child: const Text('Mark all read'),
                   ),
           ),
