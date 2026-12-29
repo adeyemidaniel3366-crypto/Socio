@@ -23,6 +23,7 @@ dependencies:
   # same library for theming and widgets to interoperate.
   material_ui: ^1.14.0
   material_3_expressive: ^1.2.5
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
