@@ -67,6 +67,7 @@ class SocioButton extends StatelessWidget {
 
     final Widget button = M3EButton(
       onPressed: onPressed,
+      enabled: enabled,
       style: style,
       size: resolvedSize,
       label: Text(
