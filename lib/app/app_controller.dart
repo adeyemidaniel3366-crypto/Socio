@@ -147,6 +147,19 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Marks all inbox items read with one repository round trip and one rebuild.
+  Future<void> markAllInboxRead() async {
+    if (unreadInboxCount == 0) {
+      return;
+    }
+    await repository.markAllInboxRead();
+    _inbox = <InboxItem>[
+      for (final InboxItem item in _inbox)
+        item.isRead ? item : item.copyWith(isRead: true),
+    ];
+    notifyListeners();
+  }
+
   /// Accepts or declines an invitation. Returns the updated item, or null when
   /// the repository rejected the request.
   Future<InboxItem?> respondToInvitation(
