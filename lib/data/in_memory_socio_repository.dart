@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../core/errors/app_failure.dart';
 import '../domain/domain.dart';
 import 'seed/socio_seed.dart';
@@ -12,6 +16,7 @@ class InMemorySocioRepository implements SocioRepository {
   InMemorySocioRepository({
     this.latency = const Duration(milliseconds: 240),
     DateTime Function()? clock,
+    this.preferences,
   }) : _clock = clock ?? DateTime.now {
     final DateTime now = _clock();
     _sessions = <String, SocioSession>{
@@ -25,6 +30,9 @@ class InMemorySocioRepository implements SocioRepository {
   /// Simulated round-trip time. Set to [Duration.zero] in tests.
   final Duration latency;
   final DateTime Function() _clock;
+  final SharedPreferences? preferences;
+
+  static const String _settingsKey = 'socio.app_settings.v1';
 
   late final Map<String, SocioSession> _sessions;
   final Map<String, SessionRoomState> _rooms = <String, SessionRoomState>{};
@@ -50,6 +58,7 @@ class InMemorySocioRepository implements SocioRepository {
   @override
   Future<SocioBootstrap> bootstrap() async {
     await _wait();
+    _settings = _readPersistedSettings();
     return SocioBootstrap(
       currentUser: _me,
       settings: _settings,
@@ -547,6 +556,7 @@ class InMemorySocioRepository implements SocioRepository {
   @override
   Future<AppSettings> loadSettings() async {
     await _wait();
+    _settings = _readPersistedSettings();
     return _settings;
   }
 
@@ -554,8 +564,65 @@ class InMemorySocioRepository implements SocioRepository {
   Future<AppSettings> saveSettings(AppSettings settings) async {
     await _wait();
     _settings = settings;
+    await preferences?.setString(_settingsKey, _encodeSettings(settings));
     return _settings;
   }
+
+  AppSettings _readPersistedSettings() {
+    final String? raw = preferences?.getString(_settingsKey);
+    if (raw == null || raw.isEmpty) return _settings;
+    try {
+      final Map<String, dynamic> data =
+          Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      return AppSettings(
+        themePreference: ThemePreference.values.byName(
+          data['theme'] as String? ?? 'system',
+        ),
+        privacy: PrivacySettings(
+          profileVisibility: ProfileVisibility.values.byName(
+            (data['profileVisibility'] as String?) ?? 'everyone',
+          ),
+          allowInvites: data['allowInvites'] as bool? ?? true,
+          showActivityStatus: data['showActivityStatus'] as bool? ?? true,
+          appearInDiscovery: data['appearInDiscovery'] as bool? ?? true,
+          allowSpeakingRequests: data['allowSpeakingRequests'] as bool? ?? true,
+        ),
+        accessibility: AccessibilitySettings(
+          captionsEnabled: data['captionsEnabled'] as bool? ?? true,
+          reduceMotion: data['reduceMotion'] as bool? ?? false,
+          largerText: data['largerText'] as bool? ?? false,
+          highContrast: data['highContrast'] as bool? ?? false,
+        ),
+        notifications: NotificationSettings(
+          invites: data['notificationInvites'] as bool? ?? true,
+          sessionReminders: data['sessionReminders'] as bool? ?? true,
+          speakingApprovals: data['speakingApprovals'] as bool? ?? true,
+        ),
+      );
+    } on FormatException {
+      return const AppSettings();
+    } on ArgumentError {
+      return const AppSettings();
+    } catch (_) {
+      return const AppSettings();
+    }
+  }
+
+  String _encodeSettings(AppSettings settings) => jsonEncode(<String, Object>{
+    'theme': settings.themePreference.name,
+    'profileVisibility': settings.privacy.profileVisibility.name,
+    'allowInvites': settings.privacy.allowInvites,
+    'showActivityStatus': settings.privacy.showActivityStatus,
+    'appearInDiscovery': settings.privacy.appearInDiscovery,
+    'allowSpeakingRequests': settings.privacy.allowSpeakingRequests,
+    'captionsEnabled': settings.accessibility.captionsEnabled,
+    'reduceMotion': settings.accessibility.reduceMotion,
+    'largerText': settings.accessibility.largerText,
+    'highContrast': settings.accessibility.highContrast,
+    'notificationInvites': settings.notifications.invites,
+    'sessionReminders': settings.notifications.sessionReminders,
+    'speakingApprovals': settings.notifications.speakingApprovals,
+  });
 
   // Internals -------------------------------------------------------------
 
