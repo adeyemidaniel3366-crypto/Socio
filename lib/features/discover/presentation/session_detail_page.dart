@@ -78,14 +78,14 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
   }
 
   Future<void> _openSession(SocioSession session) async {
-    switch (session.kind) {
-      case SessionKind.privateCall:
-        await SocioRoutes.openCall(context, session.id);
-      case SessionKind.interactiveShow:
-        await SocioRoutes.openShow(context, session.id);
-      case SessionKind.liveRoom:
-        await SocioRoutes.openLiveRoom(context, session.id);
-    }
+    final Future<void> Function() open = switch (session.kind) {
+      SessionKind.privateCall => () => SocioRoutes.openCall(context, session.id),
+      SessionKind.interactiveShow => () =>
+          SocioRoutes.openShow(context, session.id),
+      SessionKind.liveRoom => () =>
+          SocioRoutes.openLiveRoom(context, session.id),
+    };
+    await open();
   }
 
   void _setReminder(SocioSession session) {
@@ -204,10 +204,13 @@ class _SessionDetailBody extends StatelessWidget {
                 switch (value) {
                   case 'copy':
                     onCopyLink();
+                    break;
                   case 'report':
                     onReport();
+                    break;
                   case 'block':
                     onBlock();
+                    break;
                 }
               },
               itemBuilder: (BuildContext context) =>
