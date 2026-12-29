@@ -1,13 +1,17 @@
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/socio_app.dart';
 import 'data/in_memory_socio_repository.dart';
 import 'data/socio_repository.dart';
 
-void main() {
-  // The prototype runs entirely on the in-memory repository. Swap this line
-  // for an HTTP-backed implementation of SocioRepository when the backend
-  // exists; nothing else in the app needs to change.
-  final SocioRepository repository = InMemorySocioRepository();
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final SharedPreferences preferences = await SharedPreferences.getInstance();
+  // Settings survive restarts; the remaining prototype data is still in-memory
+  // until the account-backed database layer is introduced.
+  final SocioRepository repository = InMemorySocioRepository(
+    preferences: preferences,
+  );
   runApp(SocioApp(repository: repository));
 }
