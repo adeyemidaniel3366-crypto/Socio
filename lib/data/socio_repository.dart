@@ -107,6 +107,9 @@ abstract class SocioRepository {
 
   Future<void> markInboxRead(String itemId);
 
+  /// Marks every inbox item as read in one repository operation.
+  Future<void> markAllInboxRead();
+
   // Safety and settings ---------------------------------------------------
   Future<ReportReceipt> submitReport(ReportDraft draft);
 
