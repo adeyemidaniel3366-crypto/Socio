@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socio/core/errors/app_failure.dart';
 import 'package:socio/data/in_memory_socio_repository.dart';
 import 'package:socio/data/socio_repository.dart';
@@ -371,6 +372,39 @@ void main() {
   });
 
   group('settings', () {
+    test('settings survive repository recreation', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences preferences =
+          await SharedPreferences.getInstance();
+      final InMemorySocioRepository first = InMemorySocioRepository(
+        latency: Duration.zero,
+        preferences: preferences,
+      );
+      await first.saveSettings(
+        const AppSettings(
+          themePreference: ThemePreference.dark,
+          privacy: PrivacySettings(allowInvites: false),
+          accessibility: AccessibilitySettings(
+            reduceMotion: true,
+            highContrast: true,
+          ),
+          notifications: NotificationSettings(invites: false),
+        ),
+      );
+
+      final InMemorySocioRepository restarted = InMemorySocioRepository(
+        latency: Duration.zero,
+        preferences: preferences,
+      );
+      final SocioBootstrap bootstrap = await restarted.bootstrap();
+
+      expect(bootstrap.settings.themePreference, ThemePreference.dark);
+      expect(bootstrap.settings.privacy.allowInvites, isFalse);
+      expect(bootstrap.settings.accessibility.reduceMotion, isTrue);
+      expect(bootstrap.settings.accessibility.highContrast, isTrue);
+      expect(bootstrap.settings.notifications.invites, isFalse);
+    });
+
     test('saved settings are returned on the next load', () async {
       final SocioRepository repository = buildRepository();
 
