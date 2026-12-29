@@ -67,6 +67,22 @@ void main() {
       );
     });
 
+    test('mark all read clears the unread count in one update', () async {
+      final AppController controller = buildController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+
+      expect(controller.unreadInboxCount, greaterThan(0));
+      int notifications = 0;
+      controller.addListener(() => notifications++);
+
+      await controller.markAllInboxRead();
+
+      expect(controller.unreadInboxCount, 0);
+      expect(controller.inbox.every((InboxItem item) => item.isRead), isTrue);
+      expect(notifications, 1);
+    });
+
     test('accepting an invitation returns the updated item', () async {
       final AppController controller = buildController();
       addTearDown(controller.dispose);

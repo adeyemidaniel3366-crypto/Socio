@@ -308,6 +308,16 @@ void main() {
         isTrue,
       );
     });
+
+    test('marking all inbox items read persists in one operation', () async {
+      final SocioRepository repository = buildRepository();
+
+      await repository.markAllInboxRead();
+      final List<InboxItem> inbox = await repository.inboxItems();
+
+      expect(inbox, isNotEmpty);
+      expect(inbox.every((InboxItem item) => item.isRead), isTrue);
+    });
   });
 
   group('safety', () {
