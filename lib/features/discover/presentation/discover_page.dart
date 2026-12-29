@@ -28,6 +28,14 @@ class _DiscoverPageState extends State<DiscoverPage> {
   String _query = '';
   SessionCategory? _category;
   int _knownSessionCount = 0;
+
+  /// Monotonically increasing token used to ignore stale discovery responses.
+  ///
+  /// Repositories may complete requests out of order (especially once backed
+  /// by a network API). Only the most recently requested query/filter may
+  /// update the visible results.
+  int _requestVersion = 0;
+
   AsyncValue<List<SocioSession>> _results =
       const AsyncValue<List<SocioSession>>.loading();
 
@@ -52,31 +60,43 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
   @override
   void dispose() {
+    // Invalidate any request that is still awaiting the repository.
+    _requestVersion++;
     _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
+    final int requestVersion = ++_requestVersion;
+    final String query = _query.trim();
+    final SessionCategory? category = _category;
     final AppController app = SocioScope.read(context);
+
     setState(() {
       _results = const AsyncValue<List<SocioSession>>.loading();
     });
+
     try {
       final List<SocioSession> sessions = await app.repository.discoverSessions(
-        query: _query,
-        category: _category,
+        query: query,
+        category: category,
       );
-      if (!mounted) {
+
+      // A newer search/filter may have started while this request was in
+      // flight. Never let an older response replace the current results.
+      if (!mounted || requestVersion != _requestVersion) {
         return;
       }
+
       setState(() {
         _results = AsyncValue<List<SocioSession>>.data(sessions);
       });
     } catch (error) {
-      if (!mounted) {
+      if (!mounted || requestVersion != _requestVersion) {
         return;
       }
+
       setState(() {
         _results = AsyncValue<List<SocioSession>>.error(error);
       });
@@ -85,6 +105,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
   void _onQueryChanged(String value) {
     _query = value;
+
+    // Invalidate an in-flight request immediately, not only after the
+    // debounce interval. This prevents stale results flashing while typing.
+    _requestVersion++;
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 260), _load);
   }
