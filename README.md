@@ -406,6 +406,10 @@ implied by this README.
 
 ## Quality and testing
 
+GitHub Actions runs the Flutter quality pipeline on pushes to `main` and
+`improvements/**`, and on pull requests targeting `main`. The workflow checks
+Dart formatting, runs `flutter analyze`, and executes the automated test suite.
+You can also start it manually from the Actions tab.
 Testing should cover more than the happy path. The tests in this repository
 cover the rules that are easiest to get wrong:
 
@@ -458,9 +462,10 @@ flutter test
 - **Prototype notifications.** Reminders and approvals arrive in the in-app
   inbox only; there is no push channel.
 - **Team Mode scoring and reactions** are presentation-only.
-- **Verification status:** this code was authored in an environment without a
-  Flutter SDK, so `flutter analyze`, `dart format` and `flutter test` have not
-  been executed here. Run them first; treat the first run as a review pass.
+- **Local verification status:** the repository changes are committed, but
+  Flutter commands have not been run in the authoring environment. Use the
+  GitHub Actions quality workflow as the automated verification gate; review
+  its run result before merging.
 
 This README records the product direction and intended roadmap. Update it as
 decisions are made and features become real.
