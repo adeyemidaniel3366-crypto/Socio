@@ -1,0 +1,35 @@
+name: socio
+description: >-
+  Socio is a social interaction and live entertainment app built around
+  real-time conversations: private calls, public live rooms and host-led
+  interactive shows.
+publish_to: "none"
+version: 0.1.0+1
+
+homepage: https://github.com/adeyemidaniel3366-crypto/Socio
+repository: https://github.com/adeyemidaniel3366-crypto/Socio
+
+environment:
+  # material_ui and material_3_expressive both target the post-3.47 SDK line.
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Material widgets now live in the standalone `material_ui` package.
+  # `material_3_expressive` is built against it, so the app has to use the
+  # same library for theming and widgets to interoperate.
+  material_ui: ^1.14.0
+  material_3_expressive: ^1.2.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
