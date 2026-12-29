@@ -466,6 +466,16 @@ class InMemorySocioRepository implements SocioRepository {
     }
   }
 
+  @override
+  Future<void> markAllInboxRead() async {
+    await _wait();
+    for (int index = 0; index < _inbox.length; index++) {
+      if (!_inbox[index].isRead) {
+        _inbox[index] = _inbox[index].copyWith(isRead: true);
+      }
+    }
+  }
+
   // Safety ----------------------------------------------------------------
 
   @override
